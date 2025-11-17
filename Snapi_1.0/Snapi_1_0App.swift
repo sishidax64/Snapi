@@ -1,17 +1,28 @@
-//
-//  Snapi_1_0App.swift
-//  Snapi_1.0
-//
-//  Created by shota ishida on 2025/11/17.
-//
-
 import SwiftUI
 
 @main
-struct Snapi_1_0App: App {
+struct SnapiApp: App {
+    @StateObject private var store = AppStore()
+    @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
+    @State private var isLoggedIn = false   // ※ いまはローカル管理。後で Firebase Auth に差し替え
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            if !hasSeenOnboarding {
+                // 初回オンボーディング
+                OnboardingView {
+                    hasSeenOnboarding = true
+                }
+            } else if !isLoggedIn {
+                // サインアップ / ログイン（ダミー）
+                AuthView {
+                    isLoggedIn = true
+                }
+            } else {
+                // 本編
+                RootTabView()
+                    .environmentObject(store)
+            }
         }
     }
 }
